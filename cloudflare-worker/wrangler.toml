@@ -1,0 +1,6 @@
+name = "threadprint-license-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+CREEM_TEST_MODE = "false"

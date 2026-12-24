@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadPrint — Export ChatGPT, Claude, Gemini &amp; DeepSeek to PDF &amp; Markdown</title>
+  <meta name="description" content="100% local Chrome extension to export ChatGPT, Claude, Gemini, DeepSeek & Perplexity chats to publication-grade PDFs, Obsidian Markdown, Word, and HTML. One-time $9 early bird license." />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <style>
+    :root {
+      --bg: #080d11;
+      --surface: #0f171e;
+      --border: #1e2d3b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0d9488;
+      --accent-2: #0284c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .logo img { width: 30px; height: 30px; border-radius: 7px; }
+    .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 15px;
+      transition: transform 0.1s ease, opacity 0.15s ease; cursor: pointer;
+    }
+    .btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #fff; box-shadow: 0 10px 30px rgba(13, 148, 136, 0.35);
+    }
+    .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: #fff; }
+    .hero {
+      padding: 78px 0 60px; text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(13, 148, 136, 0.18), transparent 55%);
+    }
+    .eyebrow {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(13, 148, 136, 0.16); border: 1px solid rgba(20, 184, 166, 0.38);
+      color: #5eead4; font-size: 13px; font-weight: 600; margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(32px, 4.8vw, 52px); line-height: 1.12;
+      letter-spacing: -0.03em; max-width: 860px; margin: 0 auto 18px;
+    }
+    .hero p { max-width: 660px; margin: 0 auto 30px; font-size: 17.5px; color: var(--muted); }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .trust { margin-top: 16px; font-size: 13px; color: #64748b; }
+
+    /* Interactive Live Theme Preview */
+    .preview-shell {
+      margin: 44px auto 0; max-width: 920px; border-radius: 16px;
+      border: 1px solid #243647; background: #0f171e;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.65); overflow: hidden; text-align: left;
+    }
+    .preview-bar {
+      background: #131e28; border-bottom: 1px solid #223344; padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .theme-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .t-tab {
+      background: #192734; border: 1px solid #2a3e51; color: #cbd5e1;
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .t-tab.active { background: #0d9488; border-color: #14b8a6; color: #fff; }
+    .toggle-ai { font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .paper-stage { background: #1e293b; padding: 26px; }
+    .paper {
+      background: #ffffff; color: #0f172a; border-radius: 8px; padding: 28px 32px;
+      max-width: 720px; margin: 0 auto; box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+      transition: all 0.2s ease;
+    }
+    .paper.theme-technical { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .paper.theme-academic { font-family: Georgia, "Times New Roman", serif; }
+    .paper.theme-executive { font-family: "Inter", -apple-system, sans-serif; }
+    .p-head { padding-bottom: 12px; margin-bottom: 18px; border-bottom: 2px solid #0d9488; }
+    .paper.theme-academic .p-head { text-align: center; border-bottom: 1px solid #94a3b8; }
+    .paper.theme-executive .p-head { background: #0f172a; color: #fff; padding: 18px 20px; border-radius: 8px; border-bottom: none; }
+    .p-head h3 { font-size: 20px; margin-bottom: 4px; }
+    .p-meta { font-size: 12px; color: #64748b; }
+    .paper.theme-executive .p-meta { color: #94a3b8; }
+    .p-prompt {
+      background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 14px; font-size: 13.5px;
+    }
+    .paper.theme-academic .p-prompt { background: transparent; border: none; border-left: 3px solid #64748b; border-radius: 0; font-style: italic; }
+    .paper.theme-executive .p-prompt { background: #eff6ff; border: none; border-left: 4px solid #1d4ed8; border-radius: 0 8px 8px 0; }
+    .p-role { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #0d9488; margin-bottom: 4px; }
+    .paper.theme-executive .p-role { color: #1d4ed8; }
+    .p-answer { font-size: 13.8px; line-height: 1.65; }
+    .p-code {
+      margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-left: 3px solid #0d9488; border-radius: 6px; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #0f172a;
+      overflow-x: auto;
+    }
+    .hidden { display: none !important; }
+
+    section { padding: 70px 0; }
+    .section-title { text-align: center; margin-bottom: 40px; }
+    .section-title h2 { font-size: 30px; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .section-title p { color: var(--muted); font-size: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .card-icon { font-size: 24px; margin-bottom: 10px; }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .compare-table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    }
+    .compare-table th, .compare-table td { padding: 15px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .compare-table th { color: var(--muted); background: #0c1319; }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .hl { color: #5eead4; font-weight: 700; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; max-width: 780px; margin: 0 auto; }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 30px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .price-card.featured { border-color: #14b8a6; background: linear-gradient(180deg, rgba(13,148,136,0.16), var(--surface) 45%); }
+    .price-num { font-size: 40px; font-weight: 800; }
+    .price-num span { font-size: 15px; font-weight: 500; color: var(--muted); }
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; color: #cbd5e1; flex: 1; }
+    .feature-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
+    footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 30px 0; text-align: center; font-size: 13.5px; color: var(--muted); }
+    footer a { color: #5eead4; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="#" class="logo"><img src="favicon.png" alt="ThreadPrint" /> ThreadPrint</a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#compare">Compare</a>
+        <a href="#pricing">Pricing</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">ChatGPT · Claude · Gemini · DeepSeek · Perplexity</div>
+      <h1>Export AI chats to clean PDFs &amp; Obsidian Markdown — without paying $9/month.</h1>
+      <p>
+        Stop fighting broken Ctrl+P screenshots, cut-off code blocks, and dark-mode ink waste. ThreadPrint turns any AI conversation into a publication-grade PDF, Word doc, or Markdown note — 100% locally in Chrome.
+      </p>
+      <div class="cta-row">
+        <a href="https://github.com/LiXDQAQ/threadprint/releases/latest/download/threadprint-v1.0.0.zip" class="btn btn-primary">Download Free Extension (.zip)</a>
+        <a href="#pricing" class="btn btn-secondary">Get Pro — $9 Early Bird</a>
+      </div>
+      <div class="trust">100% Local Processing · Zero Cloud Servers · Pay Once, Use Forever</div>
+
+      <div class="preview-shell">
+        <div class="preview-bar">
+          <div class="theme-tabs">
+            <button class="t-tab active" data-t="technical">Technical Docs</button>
+            <button class="t-tab" data-t="academic">Academic Paper</button>
+            <button class="t-tab" data-t="executive">Executive Brief</button>
+          </div>
+          <label class="toggle-ai">
+            <input id="toggleAiOnly" type="checkbox" /> Hide My Prompts (AI Answers Only)
+          </label>
+        </div>
+        <div class="paper-stage">
+          <div id="demoPaper" class="paper theme-technical">
+            <div class="p-head">
+              <h3>PostgreSQL Index Optimization Playbook</h3>
+              <div class="p-meta">Claude · Exported 2026-12-25 · claude.ai/chat/8f2a...</div>
+            </div>
+            <div id="demoPrompt" class="p-prompt">
+              <div class="p-role">Prompt</div>
+              Why is my composite index not being used on ORDER BY created_at DESC?
+            </div>
+            <div class="p-answer">
+              <div class="p-role">Claude</div>
+              Place equality columns first and range/sort columns last. A covering B-Tree index lets PostgreSQL satisfy both the filter and sort in a single backward index scan:
+              <pre class="p-code">CREATE INDEX CONCURRENTLY idx_orders_tenant_created
+ON orders (tenant_id, created_at DESC)
+INCLUDE (total_cents, status);</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>One lightweight extension for all 5 AI platforms</h2>
+        <p>Built for researchers, engineers, students, and consultants who archive AI knowledge.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">🎨</div>
+          <h3>3 Publication-Grade PDF Themes</h3>
+          <p>Switch live between Technical Docs, Academic Paper (serif), and Executive Brief. Automatically converts dark mode to crisp white paper and prevents split code blocks.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">☑️</div>
+          <h3>Selective Message Checkboxes</h3>
+          <p>Uncheck failed prompts and half-baked replies in one click, or turn on "AI Answers Only" to convert a messy chat into a clean standalone report.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🗂️</div>
+          <h3>Obsidian &amp; Notion Ready</h3>
+          <p>Export clean GitHub-Flavored Markdown with automatic YAML frontmatter (title, AI platform, source URL, export date, tags) ready for your second brain.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📝</div>
+          <h3>Word (.doc) &amp; Rich Text Copy</h3>
+          <p>Download Microsoft Word-compatible files or copy formatted rich text straight into Google Docs, Word, or Notion with tables and headings intact.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔒</div>
+          <h3>100% Local &amp; Private</h3>
+          <p>Unlike cloud PDF converters, your private code, legal drafts, and research chats never touch a third-party server. Everything renders inside your browser.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💸</div>
+          <h3>No Subscription Tax</h3>
+          <p>Competitors charge $7–$15/month for multi-AI export. ThreadPrint Pro is a single $9 early-bird one-time payment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="container">
+      <div class="section-title">
+        <h2>How ThreadPrint compares</h2>
+      </div>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th class="hl">ThreadPrint</th>
+            <th>TidyChats / SaveAI</th>
+            <th>Browser Ctrl+P</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Price</td>
+            <td class="hl">$9 Early Bird (Once)</td>
+            <td>$6.99 – $9.99 / mo</td>
+            <td>Free</td>
+          </tr>
+          <tr>
+            <td>5 AI Platforms in 1</td>
+            <td class="hl">ChatGPT, Claude, Gemini, DeepSeek, Perplexity</td>
+            <td>Paid tier only</td>
+            <td>Broken scrollbars</td>
+          </tr>
+          <tr>
+            <td>100% Local PDF Rendering</td>
+            <td class="hl">Yes (Zero Cloud)</td>
+            <td>Often cloud-rendered</td>
+            <td>Dark mode black ink</td>
+          </tr>
+          <tr>
+            <td>Selective Messages + AI-Only Mode</td>
+            <td class="hl">Included</td>
+            <td>Paid tier only</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Obsidian YAML + Word (.doc)</td>
+            <td class="hl">Included</td>
+            <td>Limited</td>
+            <td>No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <div class="section-title">
+        <h2>Pay once, own it forever</h2>
+        <p>Start free with full Markdown export. Upgrade once for publication-grade PDFs &amp; Word.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <h3>Free Forever</h3>
+            <div class="price-num">$0 <span>forever</span></div>
+          </div>
+          <ul class="feature-list">
+            <li>ChatGPT, Claude, Gemini, DeepSeek &amp; Perplexity</li>
+            <li>1-Click Copy &amp; Download Clean Markdown (.md)</li>
+            <li>Plain Text (.txt) &amp; JSON (.json) export</li>
+            <li>Selective message checkboxes &amp; live theme preview</li>
+          </ul>
+          <a href="https://github.com/LiXDQAQ/threadprint/releases/latest/download/threadprint-v1.0.0.zip" class="btn btn-secondary">Download Free (.zip)</a>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <h3>Pro Lifetime (Early Bird)</h3>
+            <div class="price-num">$9 <span>one-time (reg. $12)</span></div>
+          </div>
+          <ul class="feature-list">
+            <li>Everything in Free</li>
+            <li>Publication-Grade PDF Export (3 typography themes)</li>
+            <li>AI Answers Only report mode (hide your prompts)</li>
+            <li>Obsidian / Notion YAML Frontmatter mode</li>
+            <li>Word (.doc), Offline HTML &amp; Rich Text Copy</li>
+          </ul>
+          <a href="https://github.com/LiXDQAQ/threadprint/issues/new?title=Early+Bird+Pro+License+Request&body=Hi!+I+would+like+to+claim+the+%249+Early+Bird+Lifetime+Pro+license+for+ThreadPrint." target="_blank" class="btn btn-primary">Claim $9 Early Bird License</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      © 2026 ThreadPrint · 100% Local AI Chat Exporter ·
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="https://github.com/LiXDQAQ/threadprint" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    const paper = document.getElementById('demoPaper');
+    const promptEl = document.getElementById('demoPrompt');
+    document.querySelectorAll('.t-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.t-tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        paper.className = 'paper theme-' + btn.dataset.t;
+      });
+    });
+    document.getElementById('toggleAiOnly').addEventListener('change', (e) => {
+      promptEl.classList.toggle('hidden', e.target.checked);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadPrint Studio</title>
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <img src="../icons/icon32.png" alt="ThreadPrint" class="brand-icon" />
+      <span class="brand-name">ThreadPrint Studio</span>
+      <span id="platformBadge" class="chip">AI Chat</span>
+      <span id="planPill" class="plan-pill free">FREE</span>
+    </div>
+
+    <div class="topbar-right">
+      <button id="copyMdBtn" class="btn">Copy Markdown</button>
+      <button id="dlMdBtn" class="btn">Download .md</button>
+      <button id="dlTxtBtn" class="btn">.txt</button>
+      <button id="dlJsonBtn" class="btn">.json</button>
+      <div class="sep"></div>
+      <button id="copyRichBtn" class="btn">Copy Rich Text <span class="pro-tag">PRO</span></button>
+      <button id="dlDocBtn" class="btn">Word .doc <span class="pro-tag">PRO</span></button>
+      <button id="dlHtmlBtn" class="btn">HTML <span class="pro-tag">PRO</span></button>
+      <button id="printPdfBtn" class="btn btn-primary">Save as PDF <span class="pro-tag">PRO</span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="controls">
+      <section class="panel">
+        <h3>Document Settings</h3>
+        <label class="label" for="docTitleInput">Document Title</label>
+        <input id="docTitleInput" class="input" type="text" placeholder="Conversation title" />
+
+        <label class="label" style="margin-top:6px;">PDF / Print Theme (Live Preview)</label>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-btn active" data-theme="technical">Technical</button>
+          <button class="theme-btn" data-theme="academic">Academic</button>
+          <button class="theme-btn" data-theme="executive">Executive</button>
+        </div>
+
+        <label class="check-row"><input id="optMeta" type="checkbox" checked /> Include source &amp; date header</label>
+        <label class="check-row"><input id="optAiOnly" type="checkbox" /> Hide my prompts (AI answers only) <span class="pro-tag inline">PRO</span></label>
+        <label class="check-row"><input id="optFrontmatter" type="checkbox" /> Obsidian / Notion YAML frontmatter <span class="pro-tag inline">PRO</span></label>
+      </section>
+
+      <section class="panel messages-panel">
+        <div class="panel-head">
+          <h3>Messages (<span id="selectedCount">0</span>/<span id="totalCount">0</span>)</h3>
+          <div class="mini-actions">
+            <button id="selAllBtn" class="mini-btn">All</button>
+            <button id="selAiBtn" class="mini-btn">AI Only</button>
+            <button id="selNoneBtn" class="mini-btn">None</button>
+          </div>
+        </div>
+        <div id="messageList" class="message-list"></div>
+      </section>
+
+      <div id="upsellCard" class="upsell hidden">
+        <strong>Unlock PDF Themes, Word &amp; Obsidian Mode</strong>
+        <p>Pay once ($9 Early Bird) instead of $9/month. 100% local in Chrome.</p>
+        <div class="upsell-btns">
+          <a id="sidebarBuyLink" href="#" target="_blank" class="btn btn-primary" style="justify-content:center;">Get Pro — $9 Lifetime</a>
+          <button id="sidebarActivateBtn" class="btn" style="justify-content:center;">Enter License Key</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="preview-stage">
+      <div id="emptyState" class="empty-state hidden">
+        <h2>No Conversation Loaded</h2>
+        <p>Open any ChatGPT, Claude, Gemini, DeepSeek, or Perplexity thread and click the ThreadPrint icon.</p>
+      </div>
+      <iframe id="previewFrame" title="Live Document Preview" class="preview-frame"></iframe>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- License Modal -->
+  <div id="licenseModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🔑 Activate ThreadPrint Pro</h2>
+        <button id="closeModalBtn" class="icon-close">✕</button>
+      </div>
+      <p class="modal-desc">
+        One-time lifetime license. Unlock publication-grade PDF export (3 themes), Word (.doc), offline HTML archive, Obsidian YAML frontmatter, and AI-only report mode.
+      </p>
+
+      <div id="licenseActiveView" class="hidden">
+        <div class="active-card">
+          <strong>✓ ThreadPrint Pro is Active</strong>
+          <div id="activeKey" class="key-code"></div>
+        </div>
+        <button id="deactivateBtn" class="btn-danger">Deactivate on This Browser</button>
+      </div>
+
+      <div id="licenseFormView">
+        <label class="label" for="licenseKeyInput">License Key</label>
+        <input id="licenseKeyInput" type="text" class="input" placeholder="Paste your Creem license key" />
+        <div id="licenseError" class="modal-error hidden"></div>
+        <div class="modal-actions">
+          <button id="activateSubmitBtn" class="btn btn-primary">Activate</button>
+          <a id="modalBuyLink" href="#" target="_blank" class="btn">Get Early Bird ($9)</a>
+        </div>
+        <p id="demoHint" class="demo-hint"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

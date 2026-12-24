@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadPrint</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon32.png" alt="ThreadPrint" class="logo" />
+        <div>
+          <h1>ThreadPrint</h1>
+          <span id="platformTag" class="subtitle">Detecting page...</span>
+        </div>
+      </div>
+      <span id="planBadge" class="badge free">FREE</span>
+    </header>
+
+    <main class="actions">
+      <button id="openStudioBtn" class="btn btn-primary">
+        <span class="btn-icon">📄</span>
+        <div class="btn-text">
+          <strong>Open Export &amp; PDF Studio</strong>
+          <small>Pick messages, choose theme, export PDF/MD/Word</small>
+        </div>
+      </button>
+
+      <button id="quickCopyMdBtn" class="btn btn-secondary">
+        <span class="btn-icon">📋</span>
+        <div class="btn-text">
+          <strong>Quick Copy Markdown</strong>
+          <small>Copy full conversation to clipboard instantly</small>
+        </div>
+      </button>
+
+      <div id="statusMsg" class="status hidden"></div>
+    </main>
+
+    <div class="supported">
+      Works on ChatGPT · Claude · Gemini · DeepSeek · Perplexity
+    </div>
+
+    <footer class="footer">
+      <button id="openLicenseBtn" class="link-btn">🔑 Activate Pro</button>
+      <span class="sep">·</span>
+      <a id="upgradeLink" href="#" target="_blank" class="link-btn accent">Get Pro ($9 Early Bird)</a>
+    </footer>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

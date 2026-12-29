@@ -29,15 +29,8 @@ export async function activateLicense(rawKey) {
     return { ok: true, state };
   }
 
-  if (!CONFIG.LICENSE_PROXY_URL) {
-    return {
-      ok: false,
-      error: 'License server not configured yet. Use the Early Bird link or local demo key.'
-    };
-  }
-
   try {
-    const res = await fetch(`${CONFIG.LICENSE_PROXY_URL.replace(/\/$/, '')}/activate`, {
+    const res = await fetch(`${CONFIG.CREEM_CLIENT_API}/activate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -46,16 +39,24 @@ export async function activateLicense(rawKey) {
       })
     });
 
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      return { ok: false, error: data.error || 'Invalid or maxed-out license key.' };
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || (data.status && data.status !== 'active')) {
+      return {
+        ok: false,
+        error: data.message || data.error || 'Invalid or maxed-out license key.'
+      };
+    }
+
+    const returnedProductId = data.product_id || data.product?.id || null;
+    if (CONFIG.EXPECTED_PRODUCT_ID && returnedProductId && returnedProductId !== CONFIG.EXPECTED_PRODUCT_ID) {
+      return { ok: false, error: 'This license key belongs to a different product.' };
     }
 
     const state = {
       isPro: true,
       isDemo: false,
       licenseKey: key,
-      instanceId: data.instance_id || null,
+      instanceId: data.instance?.id || data.instance_id || null,
       activatedAt: new Date().toISOString()
     };
     await chrome.storage.local.set({ [STORAGE_KEY]: state });
@@ -66,6 +67,21 @@ export async function activateLicense(rawKey) {
 }
 
 export async function deactivateLicense() {
+  const current = await getLicenseState();
+  if (current.licenseKey && current.instanceId && !current.isDemo) {
+    try {
+      await fetch(`${CONFIG.CREEM_CLIENT_API}/deactivate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: current.licenseKey,
+          instance_id: current.instanceId
+        })
+      });
+    } catch {
+      // Best-effort remote deactivation; always clear local state
+    }
+  }
   await chrome.storage.local.remove(STORAGE_KEY);
   return { ok: true };
 }

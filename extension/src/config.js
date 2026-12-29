@@ -1,15 +1,13 @@
-// ThreadPrint Configuration
-// Replace CHECKOUT_URL and LICENSE_PROXY_URL after setting up Creem.io + Cloudflare Worker.
+// ThreadPrint Production Configuration (Creem.io Keyless Client License API)
 export const CONFIG = {
   APP_NAME: 'ThreadPrint',
   VERSION: '1.0.0',
   PRICE_LABEL: '$12 Lifetime',
   EARLY_BIRD_LABEL: '$9 Early Bird',
-  // Replace with your live Creem.io Checkout URL:
-  CHECKOUT_URL: 'https://github.com/LiXDQAQ/threadprint/issues/new?title=Early+Bird+Pro+License+Request&body=Hi!+I+would+like+to+claim+the+%249+Early+Bird+Lifetime+Pro+license+for+ThreadPrint.',
-  // Replace with your deployed Cloudflare Worker URL (see cloudflare-worker/worker.js):
-  LICENSE_PROXY_URL: '',
-  // Local demo key for immediate testing before Creem.io is connected:
-  ALLOW_DEMO_KEY: true,
+  CHECKOUT_URL: 'https://www.creem.io/product/prod_2DLdUXq7xyDSrDiNerbxH4',
+  EXPECTED_PRODUCT_ID: 'prod_2DLdUXq7xyDSrDiNerbxH4',
+  CREEM_CLIENT_API: 'https://api.creem.io/v1/client/licenses',
+  // Set to false before final Chrome Web Store release if you don't want a local demo key
+  ALLOW_DEMO_KEY: false,
   DEMO_KEY: 'THREADPRINT-PRO-DEMO-2026'
 };

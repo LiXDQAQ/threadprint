@@ -8,6 +8,9 @@
     "scripting",
     "storage"
   ],
+  "host_permissions": [
+    "https://api.creem.io/*"
+  ],
   "action": {
     "default_popup": "src/popup.html",
     "default_title": "ThreadPrint — Export AI Conversation",
